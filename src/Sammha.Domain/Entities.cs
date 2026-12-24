@@ -13,6 +13,8 @@ public class User
     public string? AvatarUrl { get; set; }
     public bool ShowAvatar { get; set; }
     public bool Active { get; set; } = true;
+    /// <summary>set when the owner deleted their account; the row stays for kept records but can no longer sign in</summary>
+    public DateTimeOffset? DeletedAt { get; set; }
     /// <summary>changes on password change or suspension; access tokens carrying an old stamp stop working at once</summary>
     public string SecurityStamp { get; set; } = Guid.NewGuid().ToString("N");
 
@@ -212,6 +214,8 @@ public class LogoRequest
     /// <summary>compound requests: the registered name it builds on</summary>
     public Guid? BaseReservedId { get; set; }
     public string? BaseName { get; set; }
+    /// <summary>when the owner ticked «أوافق على الشروط» while sending the request (null for requests from older app versions)</summary>
+    public DateTimeOffset? TermsAcceptedAt { get; set; }
     public List<Candidate> Candidates { get; set; } = [];
 }
 

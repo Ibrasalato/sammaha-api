@@ -100,7 +100,7 @@ public class MeController(ISender mediator) : ControllerBase
     public Task<List<RequestDto>> Requests(CancellationToken ct) => mediator.Send(new GetMyRequestsQuery(), ct);
 
     [HttpPost("requests")]
-    public Task<RequestDto> Create(NamesBody b, CancellationToken ct) => mediator.Send(new CreateRequestCommand(b.Type, b.Names), ct);
+    public Task<RequestDto> Create(NamesBody b, CancellationToken ct) => mediator.Send(new CreateRequestCommand(b.Type, b.Names, b.AcceptTerms), ct);
 
     [HttpPost("requests/compound")]
     public Task<RequestDto> Compound(CompoundBody b, CancellationToken ct) => mediator.Send(new CreateCompoundRequestCommand(b.ReservedId, b.FullName), ct);

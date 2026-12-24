@@ -31,7 +31,7 @@ public static class ActivityLabels
         ["StartSignInCommand"] = ("محاولة دخول", ActivityCategories.Auth), ["CompleteSignInCommand"] = ("تسجيل دخول", ActivityCategories.Auth),
         ["SignOutCommand"] = ("تسجيل خروج", ActivityCategories.Auth), ["StartSignUpCommand"] = ("بدء إنشاء حساب", ActivityCategories.Auth),
         ["SignUpCommand"] = ("إنشاء حساب مالك", ActivityCategories.Auth), ["ResendOtpCommand"] = ("إعادة إرسال رمز التحقق", ActivityCategories.Auth),
-        ["ChangePasswordCommand"] = ("تغيير كلمة المرور", ActivityCategories.Account), ["RevokeMySessionCommand"] = ("إخراج جهاز", ActivityCategories.Account),
+        ["ChangePasswordCommand"] = ("تغيير كلمة المرور", ActivityCategories.Account), ["DeleteAccountCommand"] = ("حذف الحساب", ActivityCategories.Account), ["RevokeMySessionCommand"] = ("إخراج جهاز", ActivityCategories.Account),
         ["UpdateAccountCommand"] = ("تعديل بيانات الحساب", ActivityCategories.Account), ["UpdateProfileCommand"] = ("تعديل الصورة الشخصية", ActivityCategories.Account),
         ["UpdatePersonalCommand"] = ("إكمال البيانات الشخصية", ActivityCategories.Account), ["UpdateAddressCommand"] = ("تعديل العنوان", ActivityCategories.Account),
         ["RequestEmailChangeCommand"] = ("طلب تغيير البريد", ActivityCategories.Account), ["ConfirmEmailChangeCommand"] = ("تغيير البريد", ActivityCategories.Account),

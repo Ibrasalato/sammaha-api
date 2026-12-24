@@ -4,7 +4,7 @@ namespace Sammha.Application.Features.Requests;
 
 public record GetMyRequestsQuery : IQuery<List<RequestDto>>;
 public record GetRequestQuery(Guid Id) : IQuery<RequestDto>;
-public record CreateRequestCommand(string Type, List<string> Names) : ICommand<RequestDto>;
+public record CreateRequestCommand(string Type, List<string> Names, bool AcceptTerms = false) : ICommand<RequestDto>;
 public record CreateCompoundRequestCommand(Guid ReservedId, string FullName) : ICommand<RequestDto>;
 public record CreateInvestmentRequestCommand(string Type, List<string> Names) : ICommand<RequestDto>;
 public record GetMyInvestmentsQuery : IQuery<List<InvestmentItemDto>>;

@@ -13,7 +13,8 @@ public record ProfileBody(string? AvatarUrl, bool AvatarSet, bool ShowAvatar);
 public record AccountBody(string FullName, string? NationalId);
 public record EmailBody(string Email);
 public record PhoneBody(string Phone);
-public record NamesBody(string Type, List<string> Names);
+/// <summary>acceptTerms: the owner ticked «أوافق على الشروط» (sent by the app and website from this version on)</summary>
+public record NamesBody(string Type, List<string> Names, bool AcceptTerms = false);
 public record CheckBody(List<string> Names, string? Type);
 public record CompoundBody(Guid ReservedId, string FullName);
 public record ReasonBody(string? Reason);
