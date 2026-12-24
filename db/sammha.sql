@@ -2601,3 +2601,74 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224090000_AccountDeletionTermsAndRatePrecision'
+)
+BEGIN
+    ALTER TABLE [Users] ADD [DeletedAt] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224090000_AccountDeletionTermsAndRatePrecision'
+)
+BEGIN
+    ALTER TABLE [Requests] ADD [TermsAcceptedAt] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224090000_AccountDeletionTermsAndRatePrecision'
+)
+BEGIN
+    DECLARE @var_r1 nvarchar(max);
+    SELECT @var_r1 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[Listings]') AND [c].[name] = N'CommissionRate');
+    IF @var_r1 IS NOT NULL EXEC(N'ALTER TABLE [Listings] DROP CONSTRAINT ' + @var_r1 + ';');
+    ALTER TABLE [Listings] ALTER COLUMN [CommissionRate] decimal(5,4) NOT NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224090000_AccountDeletionTermsAndRatePrecision'
+)
+BEGIN
+    DECLARE @var_r2 nvarchar(max);
+    SELECT @var_r2 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[PlatformSettings]') AND [c].[name] = N'ResaleCommission');
+    IF @var_r2 IS NOT NULL EXEC(N'ALTER TABLE [PlatformSettings] DROP CONSTRAINT ' + @var_r2 + ';');
+    ALTER TABLE [PlatformSettings] ALTER COLUMN [ResaleCommission] decimal(5,4) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224090000_AccountDeletionTermsAndRatePrecision'
+)
+BEGIN
+    DECLARE @var_r3 nvarchar(max);
+    SELECT @var_r3 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[PlatformSettings]') AND [c].[name] = N'InstantCommission');
+    IF @var_r3 IS NOT NULL EXEC(N'ALTER TABLE [PlatformSettings] DROP CONSTRAINT ' + @var_r3 + ';');
+    ALTER TABLE [PlatformSettings] ALTER COLUMN [InstantCommission] decimal(5,4) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224090000_AccountDeletionTermsAndRatePrecision'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261224090000_AccountDeletionTermsAndRatePrecision', N'10.0.13');
+END;
+
+COMMIT;
+GO
+

@@ -147,6 +147,8 @@ public class SammhaDbContext : DbContext, IAppDbContext
 
         b.Entity<NameListing>(e =>
         {
+            // a fraction (0.075 = 7.5%), not riyals: four decimals so half-percent rates are kept as entered
+            e.Property(x => x.CommissionRate).HasPrecision(5, 4);
             e.HasIndex(x => x.Number).IsUnique();
             e.HasIndex(x => new { x.ReservedId, x.Status });
             e.HasIndex(x => new { x.Mode, x.Status });
@@ -197,6 +199,8 @@ public class SammhaDbContext : DbContext, IAppDbContext
         b.Entity<PlatformSettings>(e =>
         {
             e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.ResaleCommission).HasPrecision(5, 4);
+            e.Property(x => x.InstantCommission).HasPrecision(5, 4);
             e.Property(x => x.RequestsClosedNote).HasMaxLength(300);
             e.Property(x => x.CompoundClosedNote).HasMaxLength(300);
             e.Property(x => x.SaleClosedNote).HasMaxLength(300);

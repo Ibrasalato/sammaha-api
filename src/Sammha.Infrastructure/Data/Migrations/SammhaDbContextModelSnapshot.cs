@@ -1068,6 +1068,9 @@ namespace Sammha.Infrastructure.Data.Migrations
                     b.Property<DateTimeOffset?>("SubmittedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<DateTimeOffset?>("TermsAcceptedAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasMaxLength(400)
@@ -1098,8 +1101,8 @@ namespace Sammha.Infrastructure.Data.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("CommissionRate")
-                        .HasPrecision(12, 2)
-                        .HasColumnType("decimal(12,2)");
+                        .HasPrecision(5, 4)
+                        .HasColumnType("decimal(5,4)");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
@@ -1595,8 +1598,8 @@ namespace Sammha.Infrastructure.Data.Migrations
                         .HasColumnType("nvarchar(400)");
 
                     b.Property<decimal?>("InstantCommission")
-                        .HasPrecision(12, 2)
-                        .HasColumnType("decimal(12,2)");
+                        .HasPrecision(5, 4)
+                        .HasColumnType("decimal(5,4)");
 
                     b.Property<bool>("InstantSaleOpen")
                         .HasColumnType("bit");
@@ -1659,8 +1662,8 @@ namespace Sammha.Infrastructure.Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<decimal?>("ResaleCommission")
-                        .HasPrecision(12, 2)
-                        .HasColumnType("decimal(12,2)");
+                        .HasPrecision(5, 4)
+                        .HasColumnType("decimal(5,4)");
 
                     b.Property<string>("SaleClosedNote")
                         .HasMaxLength(300)
@@ -2129,6 +2132,9 @@ namespace Sammha.Infrastructure.Data.Migrations
                         .HasColumnType("date");
 
                     b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<string>("District")

@@ -40,6 +40,14 @@ public class AuthController(ISender mediator) : ControllerBase
     [HttpPost("refresh"), EnableRateLimiting("refresh"), RequestSizeLimit(64 * 1024)]
     public Task<AuthResult> Refresh(RefreshBody b, CancellationToken ct) => mediator.Send(new RefreshSessionCommand(b.RefreshToken), ct);
 
+    /// <summary>the owner deletes their own account (refused while a balance, an unpaid invoice or a live bid is open)</summary>
+    [HttpPost("delete-account"), Authorize, EnableRateLimiting("auth"), RequestSizeLimit(64 * 1024)]
+    public async Task<IActionResult> DeleteAccount(CancellationToken ct)
+    {
+        await mediator.Send(new DeleteAccountCommand(), ct);
+        return NoContent();
+    }
+
     /// <summary>revokes this device's refresh token (or every session with everywhere=true)</summary>
     [HttpPost("signout"), RequestSizeLimit(64 * 1024)]
     public async Task<IActionResult> SignOutUser(SignOutBody b, CancellationToken ct)

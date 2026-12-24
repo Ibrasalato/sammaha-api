@@ -60,7 +60,7 @@ public class RequestHandlers(IAppDbContext db, TimeProvider clock, Access access
         return r;
     }
 
-    private async Task<RequestDto> CreateAsync(string type, List<string> names, CancellationToken ct)
+    private async Task<RequestDto> CreateAsync(string type, List<string> names, bool acceptTerms, CancellationToken ct)
     {
         var u = await access.MeAsync(ct);
         await settings.EnsureOpenAsync(Intakes.Requests, ct);
@@ -70,6 +70,7 @@ public class RequestHandlers(IAppDbContext db, TimeProvider clock, Access access
         var blocked = checks.Where(c => c.Verdict is "exact" or "invalid" or "duplicate").ToList();
         if (blocked.Count > 0) throw new DomainException($"غيّر الأسماء المرفوضة: {string.Join("، ", blocked.Select(b => string.IsNullOrWhiteSpace(b.Name) ? "—" : b.Name))}");
         var r = await NewRequestAsync(u, type, RequestKinds.Standard, await settings.DepositAmountAsync(R.DepositAmount, ct), checks, ct);
+        if (acceptTerms) r.TermsAcceptedAt = clock.GetUtcNow();
         await db.SaveChangesAsync(ct);
         return await map.RequestAsync(r, ct);
     }
@@ -255,7 +256,7 @@ public class RequestHandlers(IAppDbContext db, TimeProvider clock, Access access
     // ───── MediatR entry points ─────
     public Task<List<RequestDto>> Handle(GetMyRequestsQuery q, CancellationToken ct) => MineAsync(ct);
     public Task<RequestDto> Handle(GetRequestQuery q, CancellationToken ct) => GetAsync(q.Id, ct);
-    public Task<RequestDto> Handle(CreateRequestCommand q, CancellationToken ct) => CreateAsync(q.Type, q.Names, ct);
+    public Task<RequestDto> Handle(CreateRequestCommand q, CancellationToken ct) => CreateAsync(q.Type, q.Names, q.AcceptTerms, ct);
     public Task<RequestDto> Handle(CreateCompoundRequestCommand q, CancellationToken ct) => CreateCompoundAsync(q.ReservedId, q.FullName, ct);
     public Task<RequestDto> Handle(CreateInvestmentRequestCommand q, CancellationToken ct) => CreateInvestmentAsync(q.Type, q.Names, ct);
     public Task<List<InvestmentItemDto>> Handle(GetMyInvestmentsQuery q, CancellationToken ct) => MyInvestmentsAsync(ct);
