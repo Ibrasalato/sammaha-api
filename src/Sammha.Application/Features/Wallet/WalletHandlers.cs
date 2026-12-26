@@ -14,7 +14,9 @@ public class WalletHandlers(IAppDbContext db, Access access, Mapper map, Money m
     {
         var u = await access.MeAsync(ct);
         var txs = await db.WalletTxs.AsNoTracking().Where(t => t.UserId == u.Id).OrderByDescending(t => t.CreatedAt).Take(500).ToListAsync(ct);
-        return new WalletDto(await db.BalanceOfAsync(u.Id, ct), txs.Select(Mapper.Tx).ToList());
+        var held = await db.BidDeposits.Where(d => d.UserId == u.Id && d.State == BidDepositStates.Held).SumAsync(d => (decimal?)d.Amount, ct) ?? 0;
+        held += await db.Requests.Where(r => r.UserId == u.Id && r.DepositState == DepositStates.Held).SumAsync(r => (decimal?)r.DepositAmount, ct) ?? 0;
+        return new WalletDto(await db.BalanceOfAsync(u.Id, ct), txs.Select(Mapper.Tx).ToList(), held);
     }
 
     private async Task<List<InvoiceDto>> MyInvoicesAsync(CancellationToken ct)

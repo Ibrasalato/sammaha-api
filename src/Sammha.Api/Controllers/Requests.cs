@@ -5,6 +5,8 @@ namespace Sammha.Api.Controllers;
 // request bodies (camelCase JSON from the React client)
 public record SignInBody(string Login, string Password, string Portal);
 public record CodeBody(string Challenge, string Code);
+public record ForgotBody(string Login);
+public record ResetBody(string Challenge, string Code, string Password);
 public record ChallengeBody(string Challenge);
 public record PasswordBody(string Current, string Next);
 public record RefreshBody(string RefreshToken);

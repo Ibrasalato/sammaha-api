@@ -8,6 +8,10 @@ public record SignUpCommand(SignUpInput Input) : ICommand<AuthResult>;
 public record StartSignUpCommand(SignUpInput Input) : ICommand<OtpChallengeDto>;
 public record StartSignInCommand(string Login, string Password, string Portal) : ICommand<OtpChallengeDto>;
 public record CompleteSignInCommand(string Challenge, string Code) : ICommand<AuthResult>;
+/// <summary>forgot password step 1: the ID, mobile or email → a code to the account's mobile (the same answer for an unknown login)</summary>
+public record ForgotPasswordCommand(string Login) : ICommand<OtpChallengeDto>;
+/// <summary>forgot password step 2: the code and a new password → every old session ends and this device signs in</summary>
+public record ResetPasswordCommand(string Challenge, string Code, string Password) : ICommand<AuthResult>;
 public record ResendOtpCommand(string Challenge) : ICommand<OtpChallengeDto>;
 /// <summary>ends every other session and returns a fresh one for this device</summary>
 public record ChangePasswordCommand(string Current, string Next) : ICommand<AuthResult>;

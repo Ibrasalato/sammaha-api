@@ -46,7 +46,8 @@ public record ReservedNameDto(Guid Id, string Name, string Normalized, string Ty
     Guid? CamelId = null, string? CamelChip = null);
 
 public record WalletTxDto(Guid Id, Guid UserId, decimal Amount, string Kind, string Note, DateTimeOffset CreatedAt);
-public record WalletDto(decimal Balance, List<WalletTxDto> Txs);
+/// <summary>Held: guarantees held for live requests and auctions, returned or applied later (not part of the balance)</summary>
+public record WalletDto(decimal Balance, List<WalletTxDto> Txs, decimal Held = 0);
 
 public record InvoiceDto(Guid Id, string Number, Guid UserId, string BuyerName, string BuyerPhone, Guid? AuctionId, string Name, string Type,
     decimal Total, decimal Vat, decimal Subtotal, decimal DepositApplied, decimal AmountDue, string Status, DateTimeOffset IssuedAt, DateTimeOffset? PaidAt,

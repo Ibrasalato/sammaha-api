@@ -102,7 +102,7 @@ public static class TicketPriorities
 
 public static class OtpPurposes
 {
-    public const string Login = "login", Phone = "phone", Email = "email", VerifyEmail = "verify_email", SignUp = "signup";
+    public const string Login = "login", Phone = "phone", Email = "email", VerifyEmail = "verify_email", SignUp = "signup", Reset = "reset";
 }
 
 public static class PaymentPurposes
