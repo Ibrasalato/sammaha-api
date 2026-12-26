@@ -11,7 +11,7 @@ namespace Sammha.Application.Features.Auth;
 /// <summary>Sign-up, two-step sign-in (password then one-time code) and account changes.</summary>
 public partial class AuthHandlers(IAppDbContext db, TimeProvider clock, Access access, IPasswordHasher hasher, Sessions sessions, ISmsSender sms,
     SettingsStore settings, IOptions<OtpOptions> otpOpt, ICurrentUser caller)
-    : IRequestHandler<GetCurrentUserQuery, UserDto?>, IRequestHandler<SignUpCommand, AuthResult>, IRequestHandler<StartSignUpCommand, OtpChallengeDto>, IRequestHandler<StartSignInCommand, OtpChallengeDto>, IRequestHandler<CompleteSignInCommand, AuthResult>, IRequestHandler<ResendOtpCommand, OtpChallengeDto>, IRequestHandler<ChangePasswordCommand, AuthResult>, IRequestHandler<RefreshSessionCommand, AuthResult>, IRequestHandler<SignOutCommand, MediatR.Unit>, IRequestHandler<UpdateProfileCommand, UserDto>, IRequestHandler<UpdateAccountCommand, UserDto>, IRequestHandler<RequestEmailChangeCommand, OtpChallengeDto>, IRequestHandler<ConfirmEmailChangeCommand, UserDto>, IRequestHandler<RequestPhoneChangeCommand, OtpChallengeDto>, IRequestHandler<ConfirmPhoneChangeCommand, UserDto>,
+    : IRequestHandler<GetCurrentUserQuery, UserDto?>, IRequestHandler<SignUpCommand, AuthResult>, IRequestHandler<StartSignUpCommand, OtpChallengeDto>, IRequestHandler<StartSignInCommand, OtpChallengeDto>, IRequestHandler<CompleteSignInCommand, AuthResult>, IRequestHandler<ResendOtpCommand, OtpChallengeDto>, IRequestHandler<ForgotPasswordCommand, OtpChallengeDto>, IRequestHandler<ResetPasswordCommand, AuthResult>, IRequestHandler<ChangePasswordCommand, AuthResult>, IRequestHandler<RefreshSessionCommand, AuthResult>, IRequestHandler<SignOutCommand, MediatR.Unit>, IRequestHandler<UpdateProfileCommand, UserDto>, IRequestHandler<UpdateAccountCommand, UserDto>, IRequestHandler<RequestEmailChangeCommand, OtpChallengeDto>, IRequestHandler<ConfirmEmailChangeCommand, UserDto>, IRequestHandler<RequestPhoneChangeCommand, OtpChallengeDto>, IRequestHandler<ConfirmPhoneChangeCommand, UserDto>,
       IRequestHandler<UpdateAddressCommand, UserDto>, IRequestHandler<UpdatePersonalCommand, UserDto>, IRequestHandler<RequestEmailVerificationCommand, OtpChallengeDto>, IRequestHandler<ConfirmEmailVerificationCommand, UserDto>
 {
     private DateTimeOffset Now => clock.GetUtcNow();
@@ -160,6 +160,39 @@ public partial class AuthHandlers(IAppDbContext db, TimeProvider clock, Access a
         var next = await IssueOtpAsync(c.UserId, c.Purpose, c.Target, ct, capped: true);
         await uow.CommitAsync(ct);
         return next;
+    }
+
+    /// <summary>
+    /// Forgot password, step 1. Only owners (staff ask the system administrator). An unknown, staff, stopped or deleted login
+    /// gets a challenge that looks the same and can never be completed, so the form does not reveal who has an account.
+    /// </summary>
+    private async Task<OtpChallengeDto> ForgotPasswordAsync(string login, CancellationToken ct)
+    {
+        var l = (login ?? "").Trim().ToLowerInvariant();
+        if (l.Length is 0 or > 160) throw new DomainException("أدخل رقم الهوية أو الجوال أو البريد الإلكتروني");
+        var phone = Phones.FromInput(l) ?? NameMatcher.NormalizePhone(l);
+        var id = l.ToUpperInvariant();
+        var u = await db.Users.FirstOrDefaultAsync(x => x.Phone == phone || x.Email == l || x.NationalId == id, ct);
+        // the answer shows only what the person typed (a mobile, masked) so a real and an unknown login look alike
+        var shown = (l.StartsWith('0') || l.StartsWith('+')) && !l.Contains('@') && phone.Length >= 9 ? MaskPhone(phone) : "•••";
+        if (u == null || Roles.IsStaff(u.Role) || !u.Active || u.DeletedAt != null || string.IsNullOrEmpty(u.Phone))
+            return new OtpChallengeDto(Guid.NewGuid().ToString(), shown, Now.AddMinutes(Otp.TtlMinutes), Otp.Length);
+        var real = await IssueOtpAsync(u.Id, OtpPurposes.Reset, u.Phone, ct);
+        return real with { PhoneMasked = shown };
+    }
+
+    /// <summary>Forgot password, step 2. The new password is checked before the code is spent, so a weak password does not burn it.</summary>
+    private async Task<AuthResult> ResetPasswordAsync(string challenge, string code, string password, CancellationToken ct)
+    {
+        await settings.EnsurePasswordAsync(password, ct);
+        var c = await ConsumeOtpAsync(challenge, code, OtpPurposes.Reset, ct);
+        var u = await db.Users.FirstOrDefaultAsync(x => x.Id == c.UserId, ct);
+        if (u == null || !u.Active || u.DeletedAt != null || Roles.IsStaff(u.Role)) throw new DomainException("تعذّر تغيير كلمة المرور");
+        u.PasswordHash = hasher.Hash(password);
+        u.FailedLogins = 0; u.LockedUntil = null; u.LastLoginAt = Now;
+        await sessions.RevokeAllAsync(u, "password", ct); // whoever knew the old password is signed out everywhere
+        await db.SaveChangesAsync(ct);
+        return await sessions.IssueAsync(u, null, ct);
     }
 
     private async Task<AuthResult> ChangePasswordAsync(string current, string next, CancellationToken ct)
@@ -389,6 +422,8 @@ public partial class AuthHandlers(IAppDbContext db, TimeProvider clock, Access a
     public Task<AuthResult> Handle(CompleteSignInCommand q, CancellationToken ct) => CompleteSignInAsync(q.Challenge, q.Code, ct);
     public Task<OtpChallengeDto> Handle(StartSignUpCommand q, CancellationToken ct) => StartSignUpAsync(q.Input, ct);
     public Task<OtpChallengeDto> Handle(ResendOtpCommand q, CancellationToken ct) => ResendOtpAsync(q.Challenge, ct);
+    public Task<OtpChallengeDto> Handle(ForgotPasswordCommand q, CancellationToken ct) => ForgotPasswordAsync(q.Login, ct);
+    public Task<AuthResult> Handle(ResetPasswordCommand q, CancellationToken ct) => ResetPasswordAsync(q.Challenge, q.Code, q.Password, ct);
     public Task<AuthResult> Handle(ChangePasswordCommand q, CancellationToken ct) => ChangePasswordAsync(q.Current, q.Next, ct);
     public Task<AuthResult> Handle(RefreshSessionCommand q, CancellationToken ct) => sessions.RefreshAsync(q.RefreshToken, ct);
     public async Task<MediatR.Unit> Handle(SignOutCommand q, CancellationToken ct)

@@ -29,6 +29,14 @@ public class AuthController(ISender mediator) : ControllerBase
     [HttpPost("signin/complete"), EnableRateLimiting("auth"), RequestSizeLimit(64 * 1024)]
     public Task<AuthResult> Complete(CodeBody b, CancellationToken ct) => mediator.Send(new CompleteSignInCommand(b.Challenge, b.Code), ct);
 
+    /// <summary>forgot password step 1 (owners): texts a code to the account's mobile; an unknown login gets the same kind of answer</summary>
+    [HttpPost("password/forgot"), EnableRateLimiting("auth"), RequestSizeLimit(64 * 1024)]
+    public Task<OtpChallengeDto> Forgot(ForgotBody b, CancellationToken ct) => mediator.Send(new ForgotPasswordCommand(b.Login), ct);
+
+    /// <summary>forgot password step 2: the code and the new password → other devices are signed out and this one signs in</summary>
+    [HttpPost("password/reset"), EnableRateLimiting("auth"), RequestSizeLimit(64 * 1024)]
+    public Task<AuthResult> Reset(ResetBody b, CancellationToken ct) => mediator.Send(new ResetPasswordCommand(b.Challenge, b.Code, b.Password), ct);
+
     [HttpPost("otp/resend"), EnableRateLimiting("auth"), RequestSizeLimit(64 * 1024)]
     public Task<OtpChallengeDto> Resend(ChallengeBody b, CancellationToken ct) => mediator.Send(new ResendOtpCommand(b.Challenge), ct);
 

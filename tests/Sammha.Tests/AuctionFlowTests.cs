@@ -69,6 +69,8 @@ public class AuctionFlowTests(TestApp app) : IClassFixture<TestApp>
         var b1Before = await b1.Balance();
         await b1.Post<JsonElement>($"/api/auctions/{a1}/deposit");
         Assert.Equal(b1Before - 50, await b1.Balance());
+        // the wallet shows the guarantee it holds, apart from the balance
+        Assert.True((await b1.Get<JsonElement>("/api/me/wallet")).GetProperty("held").GetDecimal() >= 50);
         await b2.Post<JsonElement>($"/api/auctions/{a1}/deposit");
 
         // proxy bidding: b1 sets a ceiling, b2 bids, the platform answers for b1
