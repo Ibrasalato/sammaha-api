@@ -177,7 +177,8 @@ public class Mapper(IAppDbContext db, TimeProvider clock, ICurrentUser me)
         return new AuctionViewDto(staff ? WithFlags(Auction(a, names), a, me.Id) : PublicAuction(a, names, me.Id),
             bids.Select(b => new BidDto(b.Id, b.AuctionId, staff ? b.UserId : (Guid?)null, NameMatcher.MaskName(names.GetValueOrDefault(b.UserId)), b.Amount, b.CreatedAt, b.Auto ? true : null,
                 me.Id != null && b.UserId == me.Id ? true : null)).ToList(),
-            mine);
+            mine,
+            await db.Watches.CountAsync(w => w.AuctionId == a.Id, ct));
     }
 
     // ───── registry ─────

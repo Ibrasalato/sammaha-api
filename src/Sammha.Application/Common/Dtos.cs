@@ -38,7 +38,8 @@ public record MyBidDto(Guid Id, Guid AuctionId, Guid UserId, string BidderLabel,
 
 public record AuctionMineDto(bool Watching, decimal? AutoMax, bool? DepositPaid);
 
-public record AuctionViewDto(AuctionDto Auction, List<BidDto> Bids, AuctionMineDto? Mine);
+/// <summary>Watchers: how many people follow this auction (a number only, never who)</summary>
+public record AuctionViewDto(AuctionDto Auction, List<BidDto> Bids, AuctionMineDto? Mine, int Watchers = 0);
 
 /// <summary>OwnerId is left null on the public registry (/api/names, certificate verification); CamelId / CamelChip (the linked chip) are filled on the owner's own names only</summary>
 public record ReservedNameDto(Guid Id, string Name, string Normalized, string Type, Guid? OwnerId, string OwnerName, decimal Price, DateTimeOffset AcquiredAt,

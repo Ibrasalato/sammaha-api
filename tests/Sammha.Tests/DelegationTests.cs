@@ -41,7 +41,10 @@ public class DelegationTests(TestApp app) : IClassFixture<TestApp>
 
         // within scope: watching an auction; viewing is allowed
         var auction = (await app.Anonymous().Get<JsonElement>("/api/auctions")).EnumerateArray().First().GetProperty("id").GetString();
+        var before = (await app.Anonymous().Get<JsonElement>($"/api/auctions/{auction}")).GetProperty("watchers").GetInt32();
         await acting.Post<JsonElement>($"/api/auctions/{auction}/watch");
+        // the auction shows how many follow it, without saying who
+        Assert.Equal(before + 1, (await app.Anonymous().Get<JsonElement>($"/api/auctions/{auction}")).GetProperty("watchers").GetInt32());
         await acting.Get<JsonElement>("/api/me/wallet");
         // outside scope or owner-only
         Assert.Contains("المحفظة والفواتير", await acting.Fails(() => acting.TopUp(100)));
